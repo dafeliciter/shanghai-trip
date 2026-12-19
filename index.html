@@ -725,11 +725,27 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 .b a,.b button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .b a{background:var(--blue);color:#fff;border-color:var(--blue)}
 .small{font-size:13px;color:var(--mute);margin:6px 4px}
+.mm{grid-column:2;margin-top:4px}.mm summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);min-height:36px;display:flex;align-items:center}
+textarea,input{width:100%;font:16px/1.45 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rx{grid-column:2;margin-top:6px;padding:10px 12px;border-radius:10px;background:#fff3b0;color:#3a3000;font-size:14px;white-space:pre-wrap}.rx b{display:block;font-size:12px}
+#rxbar{position:sticky;top:62px;z-index:400;background:#fff3b0;color:#3a3000;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#rxbar[hidden]{display:none}#rxbar p{margin:0;flex:1 1 220px;font-size:14px;white-space:pre-line}
+#rxbar button,.pri{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#111;color:#fff;font-weight:600;font-size:14px}
+.b button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.mp{display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--card)}.mp label{display:grid;gap:4px;font-size:14px;font-weight:600}
 </style>
 <nav id="tabs" aria-label="날짜 선택"></nav>
 <main>
   <p class="small">핀 위치는 대략적인 위치예요. 정확한 매장 입구는 「고덕에서 열기」로 확인하세요. 중국어 글자를 누르면 바로 복사돼요. 고덕 앱이 열리면 「路线」을 눌러 길찾기를 하면 돼요.</p>
+  <div id="rxbar" hidden><p id="rxtxt"></p><button id="rxCopy">받은 메모 텍스트로 복사</button><button id="rxClose">닫기</button></div>
+  <p class="small">피드백은 장소 카드의 「메모」에 적고, 맨 아래 「메모 보내기」에서 링크를 복사해 보내주세요.</p>
   <div id="list"></div>
+  <h2 class="daytitle" id="send">메모 보내기<small>메모는 이 기기에 자동 저장돼요</small></h2>
+  <div class="mp">
+    <label>이름<input id="memoName" maxlength="20" placeholder="예: 지민"></label>
+    <label>전체 의견<textarea id="memoGen" rows="3" placeholder="일정 전체에 대한 의견"></textarea></label>
+    <div class="b" style="grid-column:auto"><button id="shareMemo" class="pri">메모 공유 링크 복사</button><button id="textMemo">메모 텍스트로 복사</button></div>
+  </div>
 
   <h2 class="daytitle">출발 전 확인<small>체크 상태는 이 기기에 저장돼요</small></h2>
   <div id="check"></div>
@@ -815,7 +831,7 @@ const amap=q=>'https://uri.amap.com/search?keyword='+encodeURIComponent(q)+'&cit
 
 let ov={};try{ov=JSON.parse(localStorage.getItem('sh-pins')||'{}')}catch(_){}
 const FIX={}; /* 확정 좌표(GCJ-02): key → [lat,lng] */
-let all=[];days.forEach((D,di)=>{let n=0;D.items.forEach((it,ii)=>{it.ko=it.ko||'';it.di=di;it.id='p'+di+'_'+ii;it.key=it.h?'H':it.q;it.n=it.h?'H':++n;it.ll=ov[it.key]||FIX[it.key]||gcj(it.lat,it.lng);all.push(it)})});
+const occ={};let all=[];days.forEach((D,di)=>{let n=0;D.items.forEach((it,ii)=>{const ok=di+'|'+it.q;occ[ok]=(occ[ok]||0)+1;it.mk=ok+'|'+occ[ok];it.ko=it.ko||'';it.di=di;it.id='p'+di+'_'+ii;it.key=it.h?'H':it.q;it.n=it.h?'H':++n;it.ll=ov[it.key]||FIX[it.key]||gcj(it.lat,it.lng);all.push(it)})});
 const setLL=(key,ll)=>{all.forEach(x=>{if(x.key===key)x.ll=ll});ov[key]=ll;try{localStorage.setItem('sh-pins',JSON.stringify(ov))}catch(_){}};
 
 const toastEl=document.getElementById('toast');let tt;
@@ -859,7 +875,9 @@ function draw(fit=true){
   '<button data-copy="'+esc(it.q)+'">복사</button>'+
   (it.addr?'<button data-copy="'+esc(it.addr)+'">주소 복사</button>':'')+
   '<button data-drv="'+it.id+'">기사님께 보여주기</button>'+
-  '<button data-fly="'+it.id+'">지도에서 보기</button></div></div>').join('')).join('');
+  '<button data-fly="'+it.id+'">지도에서 보기</button></div>'+
+  (rx&&rx.m&&rx.m[it.mk]?'<div class="rx"><b>'+esc(rx.n||'친구')+' 메모</b>'+esc(rx.m[it.mk])+'</div>':'')+
+  '<details class="mm"'+(memo.m[it.mk]?' open':'')+'><summary>메모'+(memo.m[it.mk]?' ✓':'')+'</summary><textarea data-mk="'+esc(it.mk)+'" rows="3" placeholder="이 장소에 대한 의견을 적어주세요">'+esc(memo.m[it.mk]||'')+'</textarea></details></div>').join('')).join('');
 }
 function flash(el){document.querySelectorAll('.c.on').forEach(x=>x.classList.remove('on'));el.classList.add('on')}
 
@@ -892,6 +910,26 @@ document.getElementById('resetBtn').addEventListener('click',()=>{ov={};try{loca
 document.getElementById('drvClose').addEventListener('click',()=>drv.classList.remove('show'));
 addEventListener('keydown',e=>{if(e.key==='Escape')drv.classList.remove('show')});
 
+/* 메모 */
+let memo={n:'',g:'',m:{}};try{memo=Object.assign(memo,JSON.parse(localStorage.getItem('sh-memo')||'{}'))}catch(_){}
+const saveMemo=()=>{try{localStorage.setItem('sh-memo',JSON.stringify(memo))}catch(_){}};
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(c=>t+=String.fromCharCode(c));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const x=atob(t);return JSON.parse(new TextDecoder().decode(Uint8Array.from(x,c=>c.charCodeAt(0))))};
+let rx=null;
+try{if(location.hash.startsWith('#memo=')){rx=dec(location.hash.slice(6))}}catch(_){rx=null;toast('메모 링크를 읽지 못했어요')}
+const label=mk=>{const it=all.find(x=>x.mk===mk);return it?days[it.di].d+' · '+it.t+' '+(it.ko||it.q):mk};
+const asText=o=>{const L=[];if(o.g)L.push('[전체] '+o.g);all.forEach(it=>{if(o.m&&o.m[it.mk])L.push('['+label(it.mk)+'] '+o.m[it.mk])});return (o.n?o.n+'님 메모\n':'')+(L.join('\n')||'(메모 없음)')};
+const countM=o=>Object.values(o.m||{}).filter(Boolean).length+(o.g?1:0);
+document.getElementById('list').addEventListener('input',e=>{const t=e.target.closest('textarea[data-mk]');if(!t)return;const v=t.value.trim();if(v)memo.m[t.dataset.mk]=t.value;else delete memo.m[t.dataset.mk];saveMemo();const sm=t.closest('details').querySelector('summary');sm.textContent='메모'+(v?' ✓':'')});
+const mn=document.getElementById('memoName'),mg=document.getElementById('memoGen');
+mn.value=memo.n;mg.value=memo.g;
+mn.addEventListener('input',()=>{memo.n=mn.value.trim();saveMemo()});
+mg.addEventListener('input',()=>{memo.g=mg.value.trim();saveMemo()});
+document.getElementById('shareMemo').addEventListener('click',()=>{if(!countM(memo)){toast('아직 적은 메모가 없어요');return}if(!memo.n){toast('이름을 먼저 적어주세요');mn.focus();return}copy(location.origin+location.pathname+'#memo='+enc({n:memo.n,g:memo.g,m:memo.m}))});
+document.getElementById('textMemo').addEventListener('click',()=>copy(asText(memo)));
+if(rx){const b=document.getElementById('rxbar');b.hidden=false;document.getElementById('rxtxt').textContent=(rx.n||'친구')+'님이 남긴 메모 '+countM(rx)+'개를 보는 중이에요. 노란 칸이 받은 메모예요.'+(rx.g?'\n전체 의견: '+rx.g:'');
+ document.getElementById('rxCopy').addEventListener('click',()=>copy(asText(rx)));
+ document.getElementById('rxClose').addEventListener('click',()=>{rx=null;b.hidden=true;history.replaceState(null,'',location.pathname);draw(false)})}
 /* checklist */
 let done={};try{done=JSON.parse(localStorage.getItem('sh-check')||'{}')}catch(_){}
 const ck=document.getElementById('check');
