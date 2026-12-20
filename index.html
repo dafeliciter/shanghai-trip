@@ -687,6 +687,14 @@ header p{margin:4px 0 0;font-size:14px;opacity:.9}
 #map{height:46vh;min-height:280px;background:var(--card)}
 .pin{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:700 13px/28px sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 #mapwrap{position:relative}
+@media(min-width:900px){
+ body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+ #layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,34%)}
+ #mapwrap{height:100%}#map{height:100%!important;min-height:0}
+ #side{overflow-y:auto;border-left:1px solid var(--line);background:var(--bg)}
+ #side main{padding:8px 14px 90px}
+ #rxbar{top:62px}
+}
 #mapmsg{position:absolute;left:12px;right:12px;bottom:28px;z-index:900;margin:0;padding:12px 14px;border-radius:12px;background:#111;color:#fff;font-size:14px;line-height:1.45}
 #mapmsg[hidden],#editbar[hidden]{display:none}
 #mapbtns{position:absolute;right:10px;top:10px;z-index:900;display:flex;flex-direction:column;gap:6px}
@@ -703,6 +711,7 @@ header p{margin:4px 0 0;font-size:14px;opacity:.9}
   <h1>상하이 3박 4일</h1>
   <p>12.29 (화) – 1.1 (금) · 숙소: 黛茂诗酒店 노서문점</p>
 </header>
+<div id="layout">
 <div id="mapwrap"><div id="map"></div><p id="mapmsg" hidden>지도 이미지를 불러오지 못했어요. Claude 앱 미리보기에서는 지도가 막혀요. 파일을 다운로드한 뒤 크롬이나 사파리로 열어주세요. 인터넷 연결도 확인해 주세요.</p><div id="mapbtns"><button id="locBtn">내 위치</button><button id="editBtn" aria-pressed="false">핀 수정</button></div></div><div id="editbar" hidden><span>핀을 끌어서 고덕 앱과 같은 위치로 옮기세요. 이 기기에 저장돼요.</span><button id="exportBtn">수정 좌표 복사</button><button id="resetBtn">원래대로</button></div>
 
 <style>
@@ -725,6 +734,16 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
 .b a,.b button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .b a{background:var(--blue);color:#fff;border-color:var(--blue)}
 .small{font-size:13px;color:var(--mute);margin:6px 4px}
+.grp{margin:16px 4px 4px;font-size:15px;color:var(--mute)}
+.ckg{margin:8px 0;border-radius:14px;background:var(--card);padding:0 10px}
+.ckg>summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+.ckg>summary::-webkit-details-marker{display:none}
+.ckg>summary span::before{content:"▸";display:inline-block;width:1.2em}
+.ckg[open]>summary span::before{content:"▾"}
+.ckg .cn{font-size:14px;color:var(--mute)}.ckg.done .cn{color:#0f9d58}
+.ckg[open]{padding-bottom:10px}
+.rcdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.rec .c{background:var(--bg)}.ckg label{background:var(--bg)!important}
 .mm{grid-column:2;margin-top:4px}.mm summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);min-height:36px;display:flex;align-items:center}
 textarea,input{width:100%;font:16px/1.45 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .rx{grid-column:2;margin-top:6px;padding:10px 12px;border-radius:10px;background:#fff3b0;color:#3a3000;font-size:14px;white-space:pre-wrap}.rx b{display:block;font-size:12px}
@@ -734,11 +753,13 @@ textarea,input{width:100%;font:16px/1.45 inherit;font-family:inherit;padding:10p
 .b button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 .mp{display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--card)}.mp label{display:grid;gap:4px;font-size:14px;font-weight:600}
 </style>
+<div id="side">
 <nav id="tabs" aria-label="날짜 선택"></nav>
 <main>
   <p class="small">핀 위치는 대략적인 위치예요. 정확한 매장 입구는 「고덕에서 열기」로 확인하세요. 중국어 글자를 누르면 바로 복사돼요. 고덕 앱이 열리면 「路线」을 눌러 길찾기를 하면 돼요.</p>
   <div id="rxbar" hidden><p id="rxtxt"></p><button id="rxCopy">받은 메모 텍스트로 복사</button><button id="rxClose">닫기</button></div>
   <p class="small">피드백은 장소 카드의 「메모」에 적고, 맨 아래 「메모 보내기」에서 링크를 복사해 보내주세요.</p>
+  <section id="checksec" hidden><h2 class="daytitle">체크리스트<small>항목을 눌러 펼치세요 · 체크 상태는 이 기기에 저장돼요</small></h2><div id="cklist"></div></section>
   <div id="list"></div>
   <h2 class="daytitle" id="send">메모 보내기<small>메모는 이 기기에 자동 저장돼요</small></h2>
   <div class="mp">
@@ -747,14 +768,15 @@ textarea,input{width:100%;font:16px/1.45 inherit;font-family:inherit;padding:10p
     <div class="b" style="grid-column:auto"><button id="shareMemo" class="pri">메모 공유 링크 복사</button><button id="textMemo">메모 텍스트로 복사</button></div>
   </div>
 
-  <h2 class="daytitle">출발 전 확인<small>체크 상태는 이 기기에 저장돼요</small></h2>
-  <div id="check"></div>
+
 </main>
+</div>
+</div>
 
 <style>
-#check label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border-radius:10px;background:var(--card);font-size:15px;min-height:44px}
-#check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--red)}
-#check label:has(input:checked){color:var(--mute);text-decoration:line-through}
+#cklist label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border-radius:10px;background:var(--card);font-size:15px;min-height:44px}
+#cklist input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--red)}
+#cklist label:has(input:checked){color:var(--mute);text-decoration:line-through}
 #drv{position:fixed;inset:0;z-index:2000;background:#fff;color:#111;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}
 #drv.show{display:flex}
 #drv .p{font-size:22px;margin-bottom:18px}
@@ -816,7 +838,8 @@ const days=[
   {t:'10:00',ko:'우캉맨션 · 우캉루',q:'武康大楼',addr:'上海市徐汇区淮海中路1850号',lat:31.2050,lng:121.4382,note:'외관 사진 · 산책 · 점심은 미정 (신정 영업시간 확인)'},
   {...H,t:'12:15',note:'짐 찾기'},
   {t:'14:00',ko:'홍차오공항 (17:00 출발)',q:'上海虹桥国际机场',lat:31.1960,lng:121.3410,note:'출발 터미널 확인 · 호텔에서 차로 약 53분'}
- ]}
+ ]},
+ {d:'추천',date:'',theme:'',food:1,items:[{"rc": "맛집", "lab": "식", "ko": "가가탕포 황허루점", "q": "佳家汤包(黄河路店)", "url": "https://www.amap.com/place/B0GRUR6E73", "t": "맛집", "note": "추천: 게살 샤오롱바오, 게살국수 · 공개 관광정보 1인 약 ¥39~40 · 공개 관광정보 07:30~20:30 · 캡처의 브랜드에서 인민광장 인근 지점을 선택.", "addr": "上海市黄浦区黄河路127号", "lat": 31.237, "lng": 121.4705, "g": "인민광장"}, {"rc": "맛집", "lab": "식", "ko": "주광옥 훠궈 인민광장점", "q": "朱光玉火锅馆(人民广场店)", "url": "https://ditu.amap.com/place/B0IR7Z996W", "t": "맛집", "note": "추천: 중국식 훠궈 · 현지 스타일 훠궈 후보.", "addr": "上海市黄浦区福州路555-1号", "lat": 31.234, "lng": 121.477}, {"rc": "맛집", "lab": "식", "ko": "헌지우이치엔 제일백화점", "q": "很久以前羊肉串(南京路第一百货店)", "url": "https://www.amap.com/place/B0FFLFPZV5", "t": "DAY 1 일정", "note": "추천: 양꼬치, 오이무침, 볶음밥, 부추무침 · 공개 정보 1인 약 ¥99 · 반복 추천. 웨이팅이 길어 점심 무렵 저녁 대기 등록한 후기. 연말에 새해 이벤트를 경험한 후기가 있으나 올해 개최·지점 여부 미확인.", "addr": "上海市黄浦区南京东路830号第一百货商业中心B馆6楼", "lat": 31.2346, "lng": 121.4769, "g": "인민광장·난징동루"}, {"rc": "맛집", "lab": "식", "ko": "강변성외 스마오점", "q": "江边城外烤全鱼(上海世茂店)", "url": "https://www.amap.com/place/B0G0B6YDBF", "t": "맛집", "note": "추천: 카오위(烤鱼) 마늘맛(蒜香味), 흰쌀밥, 추가 사리 · 캡처 별 5/5, 고추가 많지만 후기상 크게 맵지 않았음. 지점은 관광지 인근으로 선택.", "addr": "上海市黄浦区南京东路789号上海世茂广场L4层L410", "lat": 31.2352, "lng": 121.4778}, {"rc": "맛집", "lab": "식", "ko": "대호춘 쓰촨중루점", "q": "大壶春(四川中路店)", "url": "https://www.amap.com/place/B0FFGJN697", "t": "맛집", "note": "추천: 생젠바오 · 캡처에 브랜드만 있었으므로 관광지 인근 지점을 선택.", "addr": "上海市黄浦区四川中路136号", "lat": 31.2338, "lng": 121.4873, "g": "와이탄·난징동루"}, {"rc": "맛집", "lab": "식", "ko": "장씨네 게살국수 난징동루점", "q": "庄氏隆兴·蟹粉面道(南京东路店)", "url": "https://www.amap.com/place/B001552O8Q", "t": "맛집", "note": "추천: 게살국수(蟹粉面), 게살 새우 샤오롱바오 · 캡처 게살국수 ¥168, 샤오롱바오 ¥62 · 반복 추천. 고덕지도에서 庄氏隆兴·非遗蟹点(上海首店)으로 표시되기도 함. 두 사람이 나눠 먹었다는 후기.", "addr": "上海市黄浦区浙江中路441号", "lat": 31.236, "lng": 121.4775}, {"rc": "맛집", "lab": "식", "ko": "레드립스 홍이광장점", "q": "红唇串串香RedLips(宏伊广场店)", "url": "https://uri.amap.com/search?keyword=%E7%BA%A2%E5%94%87%E4%B8%B2%E4%B8%B2%E9%A6%99RedLips%28%E5%AE%8F%E4%BC%8A%E5%B9%BF%E5%9C%BA%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 마라반(麻辣拌), 소고기 완자(牛丸), 중국당면, 감자 · 캡처 1인 ¥25 · 캡처 10:00~21:30 · 원하는 재료 골라 먹는 마라반 체인.", "addr": "上海市黄浦区南京东路299号宏伊国际广场B1层B-120", "lat": 31.2391, "lng": 121.4858}, {"rc": "맛집", "lab": "식", "ko": "로우촨왕 와이탄 외백도교점", "q": "肉串汪(外滩·外白渡桥店)", "url": "https://uri.amap.com/search?keyword=%E8%82%89%E4%B8%B2%E6%B1%AA%28%E5%A4%96%E6%BB%A9%C2%B7%E5%A4%96%E7%99%BD%E6%B8%A1%E6%A1%A5%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 양꼬치·고기꼬치 · 캡처 1인 ¥84 · 캡처 10:00~01:30 · 맛과 조용한 분위기 호평. 양꼬치 대체 후보.", "addr": "上海市虹口区吴淞路130号", "lat": 31.2455, "lng": 121.4893, "g": "와이탄·홍커우"}, {"rc": "맛집", "lab": "식", "ko": "오리관 훠궈 윈난난루점", "q": "五里关火锅(云南南路店)", "url": "https://uri.amap.com/search?keyword=%E4%BA%94%E9%87%8C%E5%85%B3%E7%81%AB%E9%94%85%28%E4%BA%91%E5%8D%97%E5%8D%97%E8%B7%AF%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 훠궈 · 인기 매장, 대기 중 인근 쇼핑 추천. 정확한 현재 주소 미확인. 다른 지점으로 임의 대체하지 말 것.", "nopin": 1, "g": "예원·황푸"}, {"rc": "맛집", "lab": "식", "ko": "하이디라오 대배당 훠궈 다푸루 금옥란점", "q": "海底捞大排档火锅(打浦路金玉兰店)", "url": "https://ditu.amap.com/place/B00156EG1S", "t": "맛집", "note": "추천: 원하는 해산물, 고기, 훠궈 재료 직접 선택 · 공개 정보 1인 약 ¥110; 캡처 총 약 5만원(인원 미상) · 캡처 Harbor Fishing Snack Booth와 카트로 재료를 고르는 컨셉이 일치하는 지점으로 추정. 일반 하이디라오와 차별화.", "addr": "上海市黄浦区打浦路11号金玉兰广场4层402单元", "lat": 31.208, "lng": 121.4705, "g": "다푸차오·티엔즈팡"}, {"rc": "맛집", "lab": "식", "ko": "점도덕 정대광장점", "q": "点都德·德小馆(正大店)", "url": "https://www.amap.com/place/B0FFLNM3AW", "t": "맛집", "note": "추천: 홍미창펀(红米肠), 하가우(虾饺), 오이무침 · 반복 추천. 홍미창펀은 쫄깃한 피 안에 바삭한 튀김과 새우.", "addr": "上海市浦东新区陆家嘴西路168号正大广场西区6楼614室", "lat": 31.2382, "lng": 121.4992, "g": "동방명주·루자쭈이"}, {"rc": "맛집", "lab": "식", "ko": "해가대원 빈장점", "q": "蟹家大院(滨江店)", "url": "https://www.amap.com/place/B0G3MCZBWP", "t": "맛집", "note": "추천: 게살국수 · 캡처에 브랜드만 있어 빈장점 선택.", "addr": "上海市浦东新区滨江大道1777号106单元", "lat": 31.2335, "lng": 121.4985, "g": "푸둥 빈장"}, {"rc": "맛집", "lab": "식", "ko": "COMETA bistro bar", "q": "COMETA bistro bar", "url": "https://uri.amap.com/search?keyword=COMETA+bistro+bar&city=310000&view=map&callnative=1", "t": "바·비스트로", "note": "추천: 햄·치즈·브레드 플래터, 이탈리아식 비스트로 · 캡처 1인 ¥192 · 캡처 15:30~24:00 · 캡처 주소와 공개 정보 일치.", "addr": "上海市静安区南苏州路1405号", "lat": 31.244, "lng": 121.45, "g": "징안·쑤저우허"}, {"rc": "맛집", "lab": "식", "ko": "라오지스 흥업태고회점", "q": "老吉士(兴业太古汇店)", "url": "https://www.amap.com/place/B0FFI9371V", "t": "맛집", "note": "추천: 홍소육(红烧肉), 오이무침 · 캡처 별 3/5. 쇼핑몰 지점이 다른 지점보다 비싼 편이라는 후기. 원래 신천지 지점도 유명하다고 함.", "addr": "上海市静安区石门一路288号兴业太古汇3楼", "lat": 31.23, "lng": 121.4575, "g": "징안·난징시루"}, {"rc": "맛집", "lab": "식", "ko": "사계야림 코코넛 치킨 훠궈", "q": "四季椰林椰子鸡火锅(上海静安大悦城店)", "url": "https://uri.amap.com/search?keyword=%E5%9B%9B%E5%AD%A3%E6%A4%B0%E6%9E%97%E6%A4%B0%E5%AD%90%E9%B8%A1%E7%81%AB%E9%94%85%28%E4%B8%8A%E6%B5%B7%E9%9D%99%E5%AE%89%E5%A4%A7%E6%82%A6%E5%9F%8E%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 대표 코코넛 닭훠궈(招牌椰子鸡), 솥밥(煲仔饭), 소고기·배추·버섯 · 비교적 호불호가 적다는 후기. 쇼핑몰은 확인됐지만 매장 세부 층은 확인 필요.", "addr": "上海市静安区西藏北路166号静安大悦城", "lat": 31.2448, "lng": 121.4712, "g": "징안 조이시티"}, {"rc": "맛집", "lab": "식", "ko": "동북사계교자왕 화이하이중루점", "q": "东北四季饺子王·家常菜(淮海中路店)", "url": "https://www.amap.com/place/B00155ILI9", "t": "DAY 4 근처", "note": "추천: 꿔바로우(锅包肉), 고구마 맛탕(拔丝地瓜), 볶음밥 · 캡처 徐汇店으로 언급. 확인된 쉬후이구 지점.", "addr": "上海市徐汇区淮海中路1791号", "lat": 31.2055, "lng": 121.4385, "g": "우캉루·쉬후이"}, {"rc": "맛집", "lab": "식", "ko": "용문진다옥 쓰촨요리", "q": "龙门阵茶屋川菜馆", "url": "https://www.amap.com/place/B0FFJ2GV9S", "t": "DAY 4 근처", "note": "추천: 쓰촨요리 · 캡처 작성자는 직접 방문하지 않고 추천을 들었다고 함. 매울 수 있음.", "addr": "上海市徐汇区武康路374号武康庭F2层", "lat": 31.2075, "lng": 121.44}, {"rc": "맛집", "lab": "식", "ko": "외파가 백성우커점", "q": "外婆家(上海百盛优客店)", "url": "https://uri.amap.com/search?keyword=%E5%A4%96%E5%A9%86%E5%AE%B6%28%E4%B8%8A%E6%B5%B7%E7%99%BE%E7%9B%9B%E4%BC%98%E5%AE%A2%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 마늘 당면 새우(蒜蓉粉丝虾), 마파두부(麻婆豆腐) · 캡처 1인 ¥68 · 캡처 11:00~21:00 · 다른 공개 정보와 번지 차이가 있어 반드시 고덕지도 상세 재확인. 항저우식 가정요리 체인.", "addr": "上海市长宁区天山路789号百盛优客城市广场5层", "lat": 31.2133, "lng": 121.3972, "g": "중산공원·창닝"}, {"rc": "맛집", "lab": "식", "ko": "소양생전 (양스덤플링) 고북1699점", "q": "小杨生煎(上海古北1699店)", "url": "https://uri.amap.com/search?keyword=%E5%B0%8F%E6%9D%A8%E7%94%9F%E7%85%8E%28%E4%B8%8A%E6%B5%B7%E5%8F%A4%E5%8C%971699%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 생젠바오(生煎包), 게살 생젠(蟹粉生煎), 산초 새우 생젠(藤椒大虾生煎) · 캡처 1인 ¥21; 메뉴 ¥11~20 · 캡처 08:00~21:00 · 반복 추천. 바닥은 바삭, 속은 육즙 가득. 프랜차이즈이므로 일정에 가까운 지점도 가능.", "addr": "上海市闵行区古北路1699号B2层", "lat": 31.194, "lng": 121.399, "g": "고북·홍차오"}, {"rc": "맛집", "lab": "식", "ko": "룽원 계림쌀국수 고북점", "q": "龙文桂林米粉(古北店)", "url": "https://uri.amap.com/search?keyword=%E9%BE%99%E6%96%87%E6%A1%82%E6%9E%97%E7%B1%B3%E7%B2%89%28%E5%8F%A4%E5%8C%97%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "맛집", "note": "추천: 계림 쌀국수(桂林米粉), 매운 소곱창 쌀국수(麻辣牛肚米粉) · 캡처 1인 ¥21 · 캡처 09:00~21:00 · 원문 상단의 龙纹 표기와 달리 지도 매장명은 龙文. 세부 호수는 지도에서 재확인. 老外街 근처 방문 시 추천.", "addr": "上海市长宁区水城南路51弄", "lat": 31.199, "lng": 121.3995}, {"rc": "맛집", "lab": "식", "ko": "쉐지차오훠", "q": "薛记炒货", "url": "https://uri.amap.com/search?keyword=%E8%96%9B%E8%AE%B0%E7%82%92%E8%B4%A7&city=310000&view=map&callnative=1", "t": "간식", "note": "추천: 구운 고구마스틱(现烤红薯条) · 캡처 ¥22 · 겨울 간식. 지점 미명시, 근처 지점 검색.", "nopin": 1, "g": "여러 지역"}, {"rc": "카페·베이커리", "lab": "카", "ko": "릴리안 베이커리 신세계성점", "q": "莉莲蛋挞(人民广场站店)", "url": "https://www.amap.com/place/B0FFF4WBBD", "t": "DAY 1 근처", "note": "추천: 에그타르트", "addr": "上海市黄浦区南京西路2-68号新世界城B1F-17室", "lat": 31.2352, "lng": 121.4735, "g": "인민광장"}, {"rc": "카페·베이커리", "lab": "카", "ko": "헤이티 신세계성점", "q": "喜茶(上海新世界城店)", "url": "https://www.amap.com/place/B0FFIPRMMJ", "t": "밀크티·음료 · DAY 1 근처", "note": "추천: 치즈 다육포도, 말차 라떼(떡 토핑) · 반복 추천. 메뉴 시즌별 변동.", "addr": "上海市黄浦区南京西路2-88号新世界城1楼F1-019区", "lat": 31.2349, "lng": 121.474}, {"rc": "카페·베이커리", "lab": "카", "ko": "아마수작 인민광장 래플스점", "q": "阿嬷手作(人广来福士店)", "url": "https://www.amap.com/place/B0KRCU5JDQ", "t": "밀크티·음료", "note": "추천: 쌀·타로 베이스 음료 · 아침햇살 맛 같다는 평가도 있음. 캡처에 지점 미명시.", "addr": "上海市黄浦区西藏中路268号来福士广场01层19B室", "lat": 31.234, "lng": 121.4755}, {"rc": "카페·베이커리", "lab": "카", "ko": "패왕차희 중푸청점", "q": "霸王茶姬(中福城店)", "url": "https://www.amap.com/place/B0JUTHHLRE", "t": "밀크티·음료", "note": "추천: 자스민 밀크티(伯牙绝弦) · 캡처에서 추천한 차 브랜드. 대표 관광지 인근 지점 선정.", "addr": "上海市黄浦区浙江中路210号底层", "lat": 31.234, "lng": 121.479}, {"rc": "카페·베이커리", "lab": "카", "ko": "% Arabica 로스터리 와이탄점", "q": "% Arabica 烘焙工坊 外滩店", "url": "https://uri.amap.com/search?keyword=%25+Arabica+%E7%83%98%E7%84%99%E5%B7%A5%E5%9D%8A+%E5%A4%96%E6%BB%A9%E5%BA%97&city=310000&view=map&callnative=1", "t": "카페·베이커리", "note": "추천: 커피, 아이스 아메리카노 · 공식 매장 페이지 월~목 08:00~20:00, 금~일 08:00~21:00 · 역사적인 건물의 로스터리. 방문 전 재확인.", "addr": "上海市黄浦区圆明园路169号协进大厦1楼", "lat": 31.2425, "lng": 121.488, "g": "와이탄·난징동루"}, {"rc": "카페·베이커리", "lab": "카", "ko": "몰리티 신천지점", "q": "茉莉奶白(上海新天地店)", "url": "https://www.amap.com/place/B0JRHMKFXJ", "t": "밀크티·음료 · DAY 3 근처", "note": "추천: 프리미엄 자스민 밀크티 · 차지보다 더 맛있었다는 개인 후기. 캡처에 지점 미명시.", "addr": "上海市黄浦区兴业路123弄6号3楼32A室", "lat": 31.2205, "lng": 121.4748, "g": "신천지"}, {"rc": "카페·베이커리", "lab": "카", "ko": "홀리랜드 정대광장점", "q": "好利来(正大广场店)", "url": "https://www.amap.com/place/B0I11S6ZRL", "t": "카페·베이커리", "note": "추천: 수건케이크, 오레오 치즈케이크 · 캡처 별 3/5. 무난하지만 일부러 찾아갈 정도는 아니라는 후기.", "addr": "上海市浦东新区陆家嘴西路168号正大广场3F41、3F42", "lat": 31.238, "lng": 121.4995, "g": "동방명주·루자쭈이"}, {"rc": "카페·베이커리", "lab": "카", "ko": "Sloppy Gin", "q": "Sloppy Gin", "url": "https://www.amap.com/place/B0JKXAPCH8", "t": "DAY 3 근처 (G3 옆)", "note": "추천: 도넛, 페이스트리 · 캡처 1인 ¥53 · 캡처 08:30~19:00 · 昌平路역 5번 출구 도보 약 440m(캡처).", "addr": "上海市静安区延平路425号104", "lat": 31.2353, "lng": 121.442, "g": "징안·창핑루"}, {"rc": "카페·베이커리", "lab": "카", "ko": "In Dough We Trust 용푸루점", "q": "In Dough We Trust 永福路", "url": "https://uri.amap.com/search?keyword=In+Dough+We+Trust+%E6%B0%B8%E7%A6%8F%E8%B7%AF&city=310000&view=map&callnative=1", "t": "DAY 4 근처", "note": "추천: 티라미수, 과일 케이크, 커피 · 빈티지 감성 카페. 예전 영캉루 주소가 남아 있을 수 있으니 용푸루 지점 재확인.", "addr": "上海市徐汇区永福路47-7号", "lat": 31.2075, "lng": 121.4425, "g": "우캉루·쉬후이"}, {"rc": "카페·베이커리", "lab": "카", "ko": "Bitter Donkey", "q": "Bitter Donkey", "url": "https://uri.amap.com/search?keyword=Bitter+Donkey&city=310000&view=map&callnative=1", "t": "DAY 4 근처", "note": "추천: 시그니처 커피·음료 · 캡처 1인 ¥67 · 캡처 10:30~18:30 · 陕西南路역 7번 출구 도보 약 480m(캡처).", "addr": "上海市徐汇区襄阳南路272号", "lat": 31.2128, "lng": 121.456}, {"rc": "카페·베이커리", "lab": "카", "ko": "Captain George", "q": "CaptainGeorge风味博物馆", "url": "https://www.amap.com/place/B0K2PHJJ0X", "t": "DAY 4 근처", "note": "추천: 스페셜티 커피, 다양한 원두 풍미 · 캡처 1인 ¥69 · 캡처 10:00~19:00 · 커피 애호가에게 추천.", "addr": "上海市徐汇区太原路236号", "lat": 31.2045, "lng": 121.4515}, {"rc": "쇼핑", "lab": "쇼", "ko": "치이카와 상하이 플래그십", "q": "吉伊卡哇上海旗舰店", "url": "https://uri.amap.com/search?keyword=%E5%90%89%E4%BC%8A%E5%8D%A1%E5%93%87%E4%B8%8A%E6%B5%B7%E6%97%97%E8%88%B0%E5%BA%97&city=310000&view=map&callnative=1", "t": "DAY 1 일정", "note": "추천: 중국 한정 털게 우사기 등 · 공개 안내 주소 확인. 입장/구매 제한 및 재고 재확인.", "addr": "上海市黄浦区南京东路139号", "lat": 31.2403, "lng": 121.4868, "g": "와이탄·난징동루"}, {"rc": "쇼핑", "lab": "쇼", "ko": "산리오 홍이국제광장점", "q": "三丽鸥上海宏伊国际广场店", "url": "https://uri.amap.com/search?keyword=%E4%B8%89%E4%B8%BD%E9%B8%A5%E4%B8%8A%E6%B5%B7%E5%AE%8F%E4%BC%8A%E5%9B%BD%E9%99%85%E5%B9%BF%E5%9C%BA%E5%BA%97&city=310000&view=map&callnative=1", "t": "쇼핑", "note": "추천: 중국 한정 만두 키티 등 · 캡처 속 산리오 지점 미명시. 주변 확인 가능한 지점 선택.", "addr": "上海市黄浦区南京东路299号宏伊国际广场", "lat": 31.2392, "lng": 121.4856}, {"rc": "쇼핑", "lab": "쇼", "ko": "바이롄 ZX", "q": "百联ZX创趣场", "url": "https://uri.amap.com/search?keyword=%E7%99%BE%E8%81%94ZX%E5%88%9B%E8%B6%A3%E5%9C%BA&city=310000&view=map&callnative=1", "t": "쇼핑", "note": "추천: 애니메이트, 점프숍 등 애니 굿즈 · 캡처 쇼핑 중심이라면 시간 넉넉하게. 매장 입점 변동.", "addr": "上海市黄浦区南京东路340号", "lat": 31.2385, "lng": 121.484}, {"rc": "쇼핑", "lab": "쇼", "ko": "미니소랜드 예원점", "q": "MINISOLAND(名创优品上海豫园壹号店)", "url": "https://uri.amap.com/search?keyword=MINISOLAND%28%E5%90%8D%E5%88%9B%E4%BC%98%E5%93%81%E4%B8%8A%E6%B5%B7%E8%B1%AB%E5%9B%AD%E5%A3%B9%E5%8F%B7%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "DAY 3 근처", "note": "추천: 치이카와, 목마/승마 굿즈, 캐릭터 굿즈 · 2층 규모. 치이카와 종류 많았다는 후기. 재고 변동. 정확한 매장 위치는 검색 확인.", "addr": "上海市黄浦区豫园商城", "lat": 31.227, "lng": 121.4915, "g": "예원"}, {"rc": "쇼핑", "lab": "쇼", "ko": "미니소 정대광장 플래그십", "q": "名创优品(上海浦东新区正大广场旗舰店)", "url": "https://www.amap.com/place/B0K0NBCCFE", "t": "쇼핑", "note": "추천: 치이카와 굿즈 · 정대광장 점도덕·홀리랜드와 함께 방문.", "addr": "上海市浦东新区陆家嘴西路168号正大广场3楼3F34号", "lat": 31.2384, "lng": 121.499, "g": "동방명주·루자쭈이"}, {"rc": "쇼핑", "lab": "쇼", "ko": "징안 조이시티", "q": "上海静安大悦城", "url": "https://ditu.amap.com/place/B00155Q45M", "t": "쇼핑", "note": "추천: KKV, 애니메이션 캐릭터 굿즈 · 캡처 추천: 2층 KKV도 들르기. 쇼핑몰당 5~6시간은 굿즈에 진심인 여행자의 개인 기준.", "addr": "上海市静安区西藏北路166号", "lat": 31.2446, "lng": 121.4714, "g": "징안 조이시티"}, {"rc": "쇼핑", "lab": "쇼", "ko": "ZZER 중고 명품 창고 홍차오톈디점", "q": "ZZER只二透明仓(上海虹桥天地店)", "url": "https://www.amap.com/place/B0IKNU2CSP", "t": "쇼핑", "note": "추천: 중고 명품, 빈티지 가방 · QR로 가격 확인, 가격 협의한 후기. 구매시 진품 인증·환불 조건 확인.", "addr": "上海市闵行区绍虹路52号B1层01-05室", "lat": 31.1945, "lng": 121.32, "g": "고북·홍차오"}, {"rc": "쇼핑", "lab": "쇼", "ko": "미니소 M2 홍콩명도점", "q": "名创优品(M2香港名都店)", "url": "https://uri.amap.com/search?keyword=%E5%90%8D%E5%88%9B%E4%BC%98%E5%93%81%28M2%E9%A6%99%E6%B8%AF%E5%90%8D%E9%83%BD%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "쇼핑", "note": "추천: 캐릭터 굿즈 · 캡처 방문 당시 치이카와 없었음. 우선순위 낮음. 주소 확인 필요.", "nopin": 1, "g": "지점 확인 필요"}, {"rc": "관광", "lab": "관", "ko": "캉다오 마사지 인민광장점", "q": "康道天地(人民广场店)", "url": "https://uri.amap.com/search?keyword=%E5%BA%B7%E9%81%93%E5%A4%A9%E5%9C%B0%28%E4%BA%BA%E6%B0%91%E5%B9%BF%E5%9C%BA%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "마사지·체험", "note": "추천: 전신 마사지, 차·간식 제공 후기 · 마이리얼트립 당일 예약 후기. 외부 예약 안내 주소 표기가 서로 달라 정확한 지도 위치 확인 후 방문.", "nopin": 1, "g": "인민광장"}, {"rc": "관광", "lab": "관", "ko": "인민광장", "q": "人民广场", "url": "https://uri.amap.com/search?keyword=%E4%BA%BA%E6%B0%91%E5%B9%BF%E5%9C%BA&city=310000&view=map&callnative=1", "t": "DAY 1 동선", "note": "교통 및 관광 중심지", "lat": 31.2317, "lng": 121.4752}, {"rc": "관광", "lab": "관", "ko": "크리스마스 마켓", "q": "圣诞集市(洛克·外滩源店)", "url": "https://uri.amap.com/search?keyword=%E5%9C%A3%E8%AF%9E%E9%9B%86%E5%B8%82%28%E6%B4%9B%E5%85%8B%C2%B7%E5%A4%96%E6%BB%A9%E6%BA%90%E5%BA%97%29&city=310000&view=map&callnative=1", "t": "관광·체험", "note": "추천: 연말 마켓 · 과거 후기. 해당 여행 날짜 개최 여부·장소 확인 필요.", "nopin": 1, "g": "와이탄·난징동루"}, {"rc": "관광", "lab": "관", "ko": "와이탄", "q": "外滩", "url": "https://uri.amap.com/search?keyword=%E5%A4%96%E6%BB%A9&city=310000&view=map&callnative=1", "t": "DAY 1 일정", "note": "야경, 스냅. 저녁 택시 혼잡 대비", "lat": 31.24, "lng": 121.4903}, {"rc": "관광", "lab": "관", "ko": "난징동루", "q": "南京东路", "url": "https://uri.amap.com/search?keyword=%E5%8D%97%E4%BA%AC%E4%B8%9C%E8%B7%AF&city=310000&view=map&callnative=1", "t": "DAY 1 동선", "note": "쇼핑, 굿즈, 음식점", "lat": 31.2375, "lng": 121.481}, {"rc": "관광", "lab": "관", "ko": "황푸강 유람선", "q": "黄浦江游览", "url": "https://uri.amap.com/search?keyword=%E9%BB%84%E6%B5%A6%E6%B1%9F%E6%B8%B8%E8%A7%88&city=310000&view=map&callnative=1", "t": "관광", "note": "예약 시 선착장 확인", "lat": 31.2335, "lng": 121.495}, {"rc": "관광", "lab": "관", "ko": "와이탄 미술관", "q": "上海外滩美术馆", "url": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E5%A4%96%E6%BB%A9%E7%BE%8E%E6%9C%AF%E9%A6%86&city=310000&view=map&callnative=1", "t": "관광", "note": "전시·개관 시간 확인", "lat": 31.243, "lng": 121.488}, {"rc": "관광", "lab": "관", "ko": "예원 왕홍 한푸 체험", "q": "豫园汉服妆造摄影", "url": "https://uri.amap.com/search?keyword=%E8%B1%AB%E5%9B%AD%E6%B1%89%E6%9C%8D%E5%A6%86%E9%80%A0%E6%91%84%E5%BD%B1&city=310000&view=map&callnative=1", "t": "마사지·체험", "note": "추천: 중국 전통 의상, 헤어·메이크업, 사진 · 캡처 체험 ¥300 + 원본 ¥300 + 추가 ¥100 = 약 ¥700 · 업체 미명시. 원본·보정 컷 수·추가금·위생 확인 후 선택.", "addr": "上海市黄浦区豫园商城", "nopin": 1, "g": "예원"}, {"rc": "관광", "lab": "관", "ko": "예원", "q": "豫园", "url": "https://uri.amap.com/search?keyword=%E8%B1%AB%E5%9B%AD&city=310000&view=map&callnative=1", "t": "DAY 3 근처", "note": "전통 정원. 예원상점가와 구분", "lat": 31.2272, "lng": 121.4921}, {"rc": "관광", "lab": "관", "ko": "예원 쇼핑거리", "q": "豫园商城", "url": "https://uri.amap.com/search?keyword=%E8%B1%AB%E5%9B%AD%E5%95%86%E5%9F%8E&city=310000&view=map&callnative=1", "t": "DAY 3 일정", "note": "미니소랜드, 야경, 한푸 체험", "lat": 31.2265, "lng": 121.491}, {"rc": "관광", "lab": "관", "ko": "신천지", "q": "新天地", "url": "https://uri.amap.com/search?keyword=%E6%96%B0%E5%A4%A9%E5%9C%B0&city=310000&view=map&callnative=1", "t": "DAY 3 일정", "note": "산책, 식사, 쇼핑", "lat": 31.2197, "lng": 121.474, "g": "신천지"}, {"rc": "관광", "lab": "관", "ko": "대한민국 임시정부 유적지", "q": "大韩民国临时政府旧址", "url": "https://uri.amap.com/search?keyword=%E5%A4%A7%E9%9F%A9%E6%B0%91%E5%9B%BD%E4%B8%B4%E6%97%B6%E6%94%BF%E5%BA%9C%E6%97%A7%E5%9D%80&city=310000&view=map&callnative=1", "t": "DAY 3 일정", "note": "개관 여부 확인", "lat": 31.2187, "lng": 121.4763}, {"rc": "관광", "lab": "관", "ko": "티엔즈팡", "q": "田子坊", "url": "https://uri.amap.com/search?keyword=%E7%94%B0%E5%AD%90%E5%9D%8A&city=310000&view=map&callnative=1", "t": "관광", "note": "골목과 상점", "lat": 31.209, "lng": 121.468, "g": "다푸차오·티엔즈팡"}, {"rc": "관광", "lab": "관", "ko": "동방명주 사진 스팟", "q": "陆家嘴地铁站6号口", "url": "https://uri.amap.com/search?keyword=%E9%99%86%E5%AE%B6%E5%98%B4%E5%9C%B0%E9%93%81%E7%AB%996%E5%8F%B7%E5%8F%A3&city=310000&view=map&callnative=1", "t": "포토스팟 · DAY 3 일정", "note": "추천: 야간 사진 · 6번 출구 주변 추천 후기.", "lat": 31.2385, "lng": 121.5015, "g": "동방명주·루자쭈이"}, {"rc": "관광", "lab": "관", "ko": "동방명주", "q": "东方明珠广播电视塔", "url": "https://uri.amap.com/search?keyword=%E4%B8%9C%E6%96%B9%E6%98%8E%E7%8F%A0%E5%B9%BF%E6%92%AD%E7%94%B5%E8%A7%86%E5%A1%94&city=310000&view=map&callnative=1", "t": "DAY 3 일정", "note": "전망대, 야경", "lat": 31.2397, "lng": 121.4998}, {"rc": "관광", "lab": "관", "ko": "난징시루", "q": "南京西路", "url": "https://uri.amap.com/search?keyword=%E5%8D%97%E4%BA%AC%E8%A5%BF%E8%B7%AF&city=310000&view=map&callnative=1", "t": "관광", "note": "쇼핑", "lat": 31.231, "lng": 121.46, "g": "징안·난징시루"}, {"rc": "관광", "lab": "관", "ko": "징안사", "q": "静安寺", "url": "https://uri.amap.com/search?keyword=%E9%9D%99%E5%AE%89%E5%AF%BA&city=310000&view=map&callnative=1", "t": "관광", "note": "캡처에서는 야간 외관 사진 추천", "lat": 31.2235, "lng": 121.4455}, {"rc": "관광", "lab": "관", "ko": "우캉맨션", "q": "武康大楼", "url": "https://uri.amap.com/search?keyword=%E6%AD%A6%E5%BA%B7%E5%A4%A7%E6%A5%BC&city=310000&view=map&callnative=1", "t": "DAY 4 일정", "note": "사진", "lat": 31.205, "lng": 121.4382, "g": "우캉루·쉬후이"}, {"rc": "관광", "lab": "관", "ko": "우캉루", "q": "武康路", "url": "https://uri.amap.com/search?keyword=%E6%AD%A6%E5%BA%B7%E8%B7%AF&city=310000&view=map&callnative=1", "t": "DAY 4 일정", "note": "카페와 골목 산책", "lat": 31.208, "lng": 121.44}, {"rc": "관광", "lab": "관", "ko": "쉬자후이 공원", "q": "徐家汇公园", "url": "https://uri.amap.com/search?keyword=%E5%BE%90%E5%AE%B6%E6%B1%87%E5%85%AC%E5%9B%AD&city=310000&view=map&callnative=1", "t": "관광", "note": "공원 산책", "lat": 31.196, "lng": 121.44}, {"rc": "관광", "lab": "관", "ko": "라오와이제", "q": "老外街", "url": "https://uri.amap.com/search?keyword=%E8%80%81%E5%A4%96%E8%A1%97&city=310000&view=map&callnative=1", "t": "관광", "note": "세계 음식 거리, 고북 쌀국수와 조합", "lat": 31.187, "lng": 121.395, "g": "고북·홍차오"}, {"rc": "관광", "lab": "관", "ko": "치바오 옛거리", "q": "七宝古镇", "url": "https://uri.amap.com/search?keyword=%E4%B8%83%E5%AE%9D%E5%8F%A4%E9%95%87&city=310000&view=map&callnative=1", "t": "관광", "note": "작은 전통 수향마을", "lat": 31.155, "lng": 121.351, "g": "치바오"}, {"rc": "관광", "lab": "관", "ko": "디즈니 귀가 택시 대안", "q": "星愿公园(西3门)", "url": "https://ditu.amap.com/place/B0FFGXQ0NE", "t": "교통 · DAY 2 일정", "note": "캡처 차량 호출 팁. 당일 출입 및 승하차 허용 여부 반드시 확인.", "addr": "上海市浦东新区申迪西路与童话故事路交叉口东40米", "lat": 31.144, "lng": 121.662, "g": "디즈니랜드"}, {"rc": "관광", "lab": "관", "ko": "상하이 디즈니랜드", "q": "上海迪士尼乐园", "url": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E8%BF%AA%E5%A3%AB%E5%B0%BC%E4%B9%90%E5%9B%AD&city=310000&view=map&callnative=1", "t": "DAY 2 일정", "note": "주토피아, 캐리비안의 해적, 트론", "lat": 31.144, "lng": 121.657}, {"rc": "관광", "lab": "관", "ko": "푸동국제공항", "q": "上海浦东国际机场", "url": "https://uri.amap.com/search?keyword=%E4%B8%8A%E6%B5%B7%E6%B5%A6%E4%B8%9C%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&city=310000&view=map&callnative=1", "t": "DAY 1 도착", "note": "공항 이동 방법 및 호텔 주소 저장", "lat": 31.1443, "lng": 121.8083, "g": "푸둥공항"}]}
 ];
 const checks=['헌지우이치엔 공항 QR 웨이팅 및 제일백화점 지점 확인','산리오 난징동루 지점 및 아디다스 매장 위치 확인','위싱지 인민광장점 정확한 지점 핀 확인','하이디라오 라오시먼점 정확한 주소 및 영업시간 확인','대한민국 임시정부 12월 31일 관람 가능 여부 확인','G3 스튜디오 영업 및 延平路443号 지점 유지 여부 확인','홍쿠이지아 예원점과 인민광장점 중 실제 방문 지점 확정','호텔 체크아웃 후 짐 보관 가능 여부 확인','홍차오공항 출발 터미널 확인','치이카와 난징동루점 영업시간 및 입장 대기 확인'];
 
@@ -831,7 +854,7 @@ const amap=q=>'https://uri.amap.com/search?keyword='+encodeURIComponent(q)+'&cit
 
 let ov={};try{ov=JSON.parse(localStorage.getItem('sh-pins')||'{}')}catch(_){}
 const FIX={}; /* 확정 좌표(GCJ-02): key → [lat,lng] */
-const occ={};let all=[];days.forEach((D,di)=>{let n=0;D.items.forEach((it,ii)=>{const ok=di+'|'+it.q;occ[ok]=(occ[ok]||0)+1;it.mk=ok+'|'+occ[ok];it.ko=it.ko||'';it.di=di;it.id='p'+di+'_'+ii;it.key=it.h?'H':it.q;it.n=it.h?'H':++n;it.ll=ov[it.key]||FIX[it.key]||gcj(it.lat,it.lng);all.push(it)})});
+const occ={};let all=[];days.forEach((D,di)=>{let n=0;D.items.forEach((it,ii)=>{const ok=di+'|'+it.q;occ[ok]=(occ[ok]||0)+1;it.mk=ok+'|'+occ[ok];it.ko=it.ko||'';it.di=di;it.id='p'+di+'_'+ii;it.key=it.h?'H':it.q;it.n=it.h?'H':(it.lab||++n);it.ll=ov[it.key]||FIX[it.key]||(it.lat?gcj(it.lat,it.lng):null);all.push(it)})});
 const setLL=(key,ll)=>{all.forEach(x=>{if(x.key===key)x.ll=ll});ov[key]=ll;try{localStorage.setItem('sh-pins',JSON.stringify(ov))}catch(_){}};
 
 const toastEl=document.getElementById('toast');let tt;
@@ -848,47 +871,58 @@ if(window.L){
  layer=L.layerGroup().addTo(map);
 }else{document.getElementById('map').innerHTML='<p class="small" style="padding:16px">지도를 불러오지 못했어요. 아래 목록의 「고덕에서 열기」는 그대로 쓸 수 있어요.</p>'}
 
-const colors=['#d7263d','#1769e0','#0f9d58','#8a3ffc'];
+const colors=['#d7263d','#1769e0','#0f9d58','#8a3ffc','#e8590c'];
 let cur=-1,edit=false;
 function draw(fit=true){
+ const ckm=cur===-2,sv=cur;document.getElementById('checksec').hidden=!ckm;document.getElementById('list').hidden=ckm;document.querySelectorAll('main > p.small').forEach(x=>x.hidden=ckm);if(ckm)cur=-1;
+ try{draw2(fit)}finally{cur=sv}}
+function draw2(fit){drawMap(fit);drawList()}
+function drawMap(fit){
  if(map){layer.clearLayers();const pts=[];
-  days.forEach((D,di)=>{if(cur>=0&&di!==cur)return;const route=[];
+  days.forEach((D,di)=>{if(cur>=0?di!==cur:D.food)return;if(D.food){D.items.forEach(it=>{if(it.ll&&(!openRC.size||openRC.has(it.rc)))pts.push(it.ll)});return}const route=[];
    D.items.forEach(it=>{route.push(it.ll);pts.push(it.ll)});
    L.polyline(route,{color:colors[di],weight:4,opacity:.75,dashArray:cur<0?'6 6':null}).addTo(layer)});
   const seen=new Set();
-  all.forEach(it=>{if(cur>=0&&it.di!==cur)return;const key=it.key;if(seen.has(key))return;seen.add(key);
-   const m=L.marker(it.ll,{icon:L.divIcon({className:'',html:'<div class="pin'+(it.h?' h':'')+'" style="'+(it.h?'':'background:'+colors[it.di])+'">'+it.n+'</div>',iconSize:[28,28],iconAnchor:[14,14]}),draggable:edit}).addTo(layer);
+  all.forEach(it=>{if(cur>=0?it.di!==cur:days[it.di].food)return;if(!it.ll)return;if(it.rc&&openRC.size&&!openRC.has(it.rc))return;const key=it.key;if(seen.has(key))return;seen.add(key);
+   const m=L.marker(it.ll,{icon:L.divIcon({className:'',html:'<div class="pin'+(it.h?' h':'')+'" style="'+(it.h?'':'background:'+pc(it,it.di))+'">'+it.n+'</div>',iconSize:[28,28],iconAnchor:[14,14]}),draggable:edit}).addTo(layer);
    m.on('dragend',()=>{const p=m.getLatLng();setLL(key,[+p.lat.toFixed(6),+p.lng.toFixed(6)]);draw(false);toast('핀 위치 저장됨')});
    m.bindPopup('<b>'+esc(it.ko)+'</b><br><span class="zh">'+esc(it.q)+'</span>');
    m.on('click',()=>{const el=document.getElementById(it.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});flash(el)}});
    markers[key]=m});
   if(fit&&pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:15});
  }
+}
+const RCC={'맛집':'#e8590c','카페·베이커리':'#8d5a2b','쇼핑':'#db2777','관광':'#1769e0'};
+let openRC=new Set();try{openRC=new Set(JSON.parse(localStorage.getItem('sh-rc')||'[]'))}catch(_){}
+const pc=(it,di)=>it.rc?RCC[it.rc]:colors[di];
+function drawList(){
  const list=document.getElementById('list');
- list.innerHTML=days.map((D,di)=>cur>=0&&di!==cur?'':'<h2 class="daytitle">'+D.d+' · '+D.date+'<small>'+D.theme+'</small></h2>'+D.items.map(it=>
-  '<div class="c" id="'+it.id+'"><div class="n"><div class="pin'+(it.h?' h':'')+'" style="'+(it.h?'':'background:'+colors[di])+'">'+it.n+'</div></div>'+
+ const card=(it,di)=>
+  (it.g?'<h3 class="grp">'+esc(it.g)+'</h3>':'')+'<div class="c" id="'+it.id+'"><div class="n"><div class="pin'+(it.h?' h':'')+'" style="'+(it.h?'':'background:'+pc(it,di))+'">'+it.n+'</div></div>'+
   '<div><div class="t">'+esc(it.t)+'</div><div class="ko">'+esc(it.ko)+'</div></div>'+
   '<button class="q zh" data-copy="'+esc(it.q)+'" aria-label="중국어 검색어 복사">'+esc(it.q)+'</button>'+
   (it.addr?'<div class="addr zh">'+esc(it.addr)+'</div>':'')+
   (it.note?'<div class="note'+(it.w?' warn':'')+'">'+esc(it.note)+'</div>':'')+
-  '<div class="b"><a href="'+amap(it.q)+'" target="_blank" rel="noopener">고덕에서 열기</a>'+
+  '<div class="b"><a href="'+esc(it.url||amap(it.q))+'" target="_blank" rel="noopener">고덕에서 열기</a>'+
   '<button data-copy="'+esc(it.q)+'">복사</button>'+
   (it.addr?'<button data-copy="'+esc(it.addr)+'">주소 복사</button>':'')+
   '<button data-drv="'+it.id+'">기사님께 보여주기</button>'+
-  '<button data-fly="'+it.id+'">지도에서 보기</button></div>'+
+  (it.ll?'<button data-fly="'+it.id+'">지도에서 보기</button>':'')+'</div>'+(it.rc?'<div class="note">'+(it.ll?'핀은 대략 위치예요 · 정확한 위치는 고덕에서 확인':'위치 확인 필요 · 핀 없음 (고덕에서 검색)')+'</div>':'')+
   (rx&&rx.m&&rx.m[it.mk]?'<div class="rx"><b>'+esc(rx.n||'친구')+' 메모</b>'+esc(rx.m[it.mk])+'</div>':'')+
-  '<details class="mm"'+(memo.m[it.mk]?' open':'')+'><summary>메모'+(memo.m[it.mk]?' ✓':'')+'</summary><textarea data-mk="'+esc(it.mk)+'" rows="3" placeholder="이 장소에 대한 의견을 적어주세요">'+esc(memo.m[it.mk]||'')+'</textarea></details></div>').join('')).join('');
+  '<details class="mm"'+(memo.m[it.mk]?' open':'')+'><summary>메모'+(memo.m[it.mk]?' ✓':'')+'</summary><textarea data-mk="'+esc(it.mk)+'" rows="3" placeholder="이 장소에 대한 의견을 적어주세요">'+esc(memo.m[it.mk]||'')+'</textarea></details></div>';
+ list.innerHTML=days.map((D,di)=>(cur>=0?di!==cur:D.food)?'':D.food?'<h2 class="daytitle">추천<small>후기 캡처 속 추천 장소 · 항목을 눌러 펼치세요 (펼친 분류만 지도에 표시)</small></h2>'+Object.keys(RCC).map(rc=>{const its=D.items.filter(it=>it.rc===rc);return '<details class="ckg rec" data-rc="'+rc+'"'+(openRC.has(rc)?' open':'')+'><summary><span><i class="rcdot" style="background:'+RCC[rc]+'"></i>'+rc+'</span><b class="cn">'+its.length+'곳</b></summary>'+its.map(it=>card(it,di)).join('')+'</details>'}).join(''):'<h2 class="daytitle">'+D.d+(D.date?' · '+D.date:'')+'<small>'+D.theme+'</small></h2>'+D.items.map(it=>card(it,di)).join('')).join('');
 }
+document.getElementById('list').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('rec'))return;const was=openRC.has(d.dataset.rc);if(d.open===was)return;d.open?openRC.add(d.dataset.rc):openRC.delete(d.dataset.rc);try{localStorage.setItem('sh-rc',JSON.stringify([...openRC]))}catch(_){}drawMap(true)},true);
 function flash(el){document.querySelectorAll('.c.on').forEach(x=>x.classList.remove('on'));el.classList.add('on')}
 
 const tabs=document.getElementById('tabs');
-tabs.innerHTML=['전체',...days.map(D=>D.d+' '+D.date.split(' ')[0])].map((s,i)=>'<button data-day="'+(i-1)+'" aria-pressed="'+(i-1===cur)+'">'+s+'</button>').join('');
+tabs.innerHTML='<button data-day="-2" aria-pressed="'+(cur===-2)+'">체크리스트</button>'+['전체',...days.map(D=>D.food?'추천':D.d+' '+D.date.split(' ')[0])].map((s,i)=>'<button data-day="'+(i-1)+'" aria-pressed="'+(i-1===cur)+'">'+s+'</button>').join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.day;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('sh-day',cur)}catch(_){}draw();window.scrollTo({top:0,behavior:'smooth'})});
 
 document.getElementById('list').addEventListener('click',e=>{
  const c=e.target.closest('[data-copy]');if(c){copy(c.dataset.copy);return}
  const d=e.target.closest('[data-drv]');if(d){const it=all.find(x=>x.id===d.dataset.drv);document.getElementById('drvName').textContent=it.q.replace(/\s+(人民广场店|第一百货|南京东路|陆家浜路)$/,' $1');document.getElementById('drvAddr').textContent=it.addr||'';document.getElementById('drv').classList.add('show');return}
- const f=e.target.closest('[data-fly]');if(f&&map){const it=all.find(x=>x.id===f.dataset.fly);map.setView(it.ll,16);const m=markers[it.key];if(m)m.openPopup();flash(document.getElementById(it.id));window.scrollTo({top:0,behavior:'smooth'})}
+ const f=e.target.closest('[data-fly]');if(f&&map){const it=all.find(x=>x.id===f.dataset.fly);if(!it.ll){toast('위치 확인이 필요한 곳이라 핀이 없어요. 고덕에서 검색해 보세요');return}map.setView(it.ll,16);const m=markers[it.key];if(m)m.openPopup();flash(document.getElementById(it.id));window.scrollTo({top:0,behavior:'smooth'})}
 });
 const drv=document.getElementById('drv');
 const showDrv=(n,a)=>{document.getElementById('drvName').textContent=n;document.getElementById('drvAddr').textContent=a||'';drv.classList.add('show')};
@@ -906,7 +940,7 @@ document.getElementById('locBtn').addEventListener('click',()=>{
 const eb=document.getElementById('editBtn'),bar=document.getElementById('editbar');
 eb.addEventListener('click',()=>{edit=!edit;eb.setAttribute('aria-pressed',edit);eb.textContent=edit?'수정 끝':'핀 수정';bar.hidden=!edit;draw(false)});
 document.getElementById('exportBtn').addEventListener('click',()=>copy(JSON.stringify(ov)));
-document.getElementById('resetBtn').addEventListener('click',()=>{ov={};try{localStorage.removeItem('sh-pins')}catch(_){}all.forEach(x=>x.ll=FIX[x.key]||gcj(x.lat,x.lng));draw(false);toast('원래 위치로 되돌렸어요')});
+document.getElementById('resetBtn').addEventListener('click',()=>{ov={};try{localStorage.removeItem('sh-pins')}catch(_){}all.forEach(x=>x.ll=FIX[x.key]||(x.lat?gcj(x.lat,x.lng):null));draw(false);toast('원래 위치로 되돌렸어요')});
 document.getElementById('drvClose').addEventListener('click',()=>drv.classList.remove('show'));
 addEventListener('keydown',e=>{if(e.key==='Escape')drv.classList.remove('show')});
 
@@ -930,11 +964,20 @@ document.getElementById('textMemo').addEventListener('click',()=>copy(asText(mem
 if(rx){const b=document.getElementById('rxbar');b.hidden=false;document.getElementById('rxtxt').textContent=(rx.n||'친구')+'님이 남긴 메모 '+countM(rx)+'개를 보는 중이에요. 노란 칸이 받은 메모예요.'+(rx.g?'\n전체 의견: '+rx.g:'');
  document.getElementById('rxCopy').addEventListener('click',()=>copy(asText(rx)));
  document.getElementById('rxClose').addEventListener('click',()=>{rx=null;b.hidden=true;history.replaceState(null,'',location.pathname);draw(false)})}
-/* checklist */
-let done={};try{done=JSON.parse(localStorage.getItem('sh-check')||'{}')}catch(_){}
-const ck=document.getElementById('check');
-ck.innerHTML=checks.map((s,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(done[i]?' checked':'')+'><span>'+esc(s)+'</span></label>').join('');
-ck.addEventListener('change',e=>{done[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('sh-check',JSON.stringify(done))}catch(_){}});
+/* 체크리스트 */
+const prep=[['앱 설치',['알리페이 설치 + 한국 카드 또는 카카오페이 연결','위챗 설치 + 알리페이와 다른 한국 카드 등록 (예약 문의·QR 메뉴 주문에 씀)','고덕지도 설치 후 미리 로그인 (로그인 오류가 잦대요)','디디추싱 설치 + 결제수단 알리페이 연결','메이투안 설치 (토끼 그림 배달 앱이 맞는지 확인) + 알리페이 연결','상하이 메트로 앱 설치 (일부 개찰구는 알리페이 QR이 안 된대요)','상하이 디즈니 앱 설치 (대기시간, 지도, 프리미어 액세스)']],
+['인터넷 · 결제',['VPN 포함 데이터 무제한 eSIM 준비 (호텔 와이파이로는 구글·유튜브·X가 안 돼요)','한국 카드로 200위안 넘게 결제하면 3% 수수료 → 199위안씩 나눠 결제','현금은 10위안권 위주로 조금만 (잔돈 없는 가게가 많대요)']],
+['이동 · 디즈니',['푸동공항 → 호텔: 트립닷컴 공항 픽업 신청 여부 결정','디디는 너무 싼 차 말고 스탠다드·프리미엄 섞어서 부르기','디즈니 주토피아 프리미어 액세스 구매 여부 결정','디즈니 퇴장 택시는 「星愿公园 西3门」에서 부르기','12/31 밤엔 택시가 잘 안 잡혀요 → 30분 여유 + 지하철 경로 확인']]];
+let pd={},done={};try{pd=JSON.parse(localStorage.getItem('sh-prep')||'{}')}catch(_){}try{done=JSON.parse(localStorage.getItem('sh-check')||'{}')}catch(_){}
+const groups=[{h:'일정 확인할 것',k:'c',items:checks.map((x,i)=>[i,x])}];let pi=0;
+prep.forEach(([h,arr])=>groups.push({h,k:'p',items:arr.map(x=>[pi++,x])}));
+const st=k=>k==='c'?done:pd;
+const cnt=g=>g.items.filter(([i])=>st(g.k)[i]).length;
+const ckl=document.getElementById('cklist');
+ckl.innerHTML=groups.map((g,gi)=>'<details class="ckg" data-g="'+gi+'"><summary><span>'+esc(g.h)+'</span><b class="cn">'+cnt(g)+' / '+g.items.length+'</b></summary>'+g.items.map(([i,x])=>'<label><input type="checkbox" data-k="'+g.k+'" data-i="'+i+'"'+(st(g.k)[i]?' checked':'')+'><span>'+esc(x)+'</span></label>').join('')+'</details>').join('');
+ckl.addEventListener('change',e=>{const t=e.target;const o=st(t.dataset.k);o[t.dataset.i]=t.checked;try{localStorage.setItem(t.dataset.k==='c'?'sh-check':'sh-prep',JSON.stringify(o))}catch(_){}
+ const d=t.closest('details'),g=groups[+d.dataset.g];d.querySelector('.cn').textContent=cnt(g)+' / '+g.items.length;d.classList.toggle('done',cnt(g)===g.items.length)});
+ckl.querySelectorAll('details').forEach(d=>{const g=groups[+d.dataset.g];d.classList.toggle('done',cnt(g)===g.items.length)});
 
 try{const s=localStorage.getItem('sh-day');if(s!==null){cur=+s;tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.day===cur))}}catch(_){}
 draw();
